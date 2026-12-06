@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Testing playback</title>
+<article id="picker-card" data-video-id="fixture"><a href="/watch/a">
+<strong id="picker-title">Fixture film</strong><img id="picker-thumb" alt="Fixture cover">
+</a></article>
+<button id="play-fixture" hidden>Play fixture video</button>
+<video id="player" src="/clip.mp4" muted playsinline preload="auto" controls></video>
+<div id="fixture-promo">Fixture site promotion</div>
+<script src="/blocked-fixture.js"></script>
+<script>
+const video = document.getElementById('player');
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function until(predicate, failure, limit = 7000) {
+    const deadline = performance.now() + limit;
+    while (!predicate()) {
+        if (video.error) {
+            throw new Error(`Media error ${video.error.code}: ${video.error.message}`);
+        }
+        if (performance.now() >= deadline) {
+            throw new Error(failure);
+        }
+        await sleep(50);
+    }
+}
+
+async function checkRange() {
+    const range = await fetch('/clip.mp4', {headers: {Range: 'bytes=20-39'}});
+    if (range.status !== 206 || !range.headers.get('Content-Range')?.startsWith('bytes 20-39/')
+        || (await range.arrayBuffer()).byteLength !== 20) {
+        throw new Error('The fixture did not serve the requested byte range');
+    }
+}
+
+async function startPlayback() {
+    if (!window.fixtureClickToPlay) {
+        await video.play();
+        return;
+    }
+    const button = document.getElementById('play-fixture');
+    const played = new Promise((resolve, reject) => {
+        button.addEventListener('click', () => video.play().then(resolve, reject), {once:true});
+    });
+    button.hidden = false;
+    button.focus();
+    await fetch('/player-ready', {cache:'no-store'});
+    await played;
+    button.remove();
+}
+
+async function checkPlayback() {
+    try {
+        const expectedFiltering = window.fixtureRetry !== 2;
+        const hidden = getComputedStyle(document.getElementById('fixture-promo')).display === 'none';
+        if (hidden !== expectedFiltering || Boolean(window.unblockedFixture) === expectedFiltering) {
+            throw new Error('The player tab did not have the expected recipe filter state');
+        }
+        await until(() => !document.hidden, 'The player tab never became visible');
+        await until(() => video.readyState >= 2, 'The decoder did not load the first frame');
+        // The later fixture runs check migration and retry. Their autoplay
+        // permission can differ across processes on the desktop.
+        if (window.fixtureLoadOnly) {
+            await checkRange();
+            await fetch('/playback-result?status=ready', {cache: 'no-store'});
+            document.title = 'MediaDesk smoke fixture';
+            return;
+        }
+        video.muted = true;
+        await Promise.race([startPlayback(), sleep(12000).then(() => {
+            throw new Error('play() did not resolve');
+        })]);
+        const start = video.currentTime;
+        await until(() => video.currentTime > start + 0.4, 'The playback clock did not advance');
+        video.currentTime = 4;
+        await until(() => !video.seeking && video.currentTime >= 3.95, 'Seek did not complete');
+        const afterSeek = video.currentTime;
+        await until(() => video.currentTime > afterSeek + 0.2, 'Playback did not resume after seeking');
+        video.pause();
+        const pausedAt = video.currentTime;
+        await sleep(500);
+        if (!video.paused || Math.abs(video.currentTime - pausedAt) > 0.05) {
+            throw new Error('The playback clock continued after pause');
+        }
+        // WebKit may already have buffered the entire short clip. Check the
+        // fixture's byte-range response separately in the same browser.
+        await checkRange();
+        await fetch('/playback-result?status=pass', {cache: 'no-store'});
+    } catch (error) {
+        await fetch('/playback-result?status=fail&error=' + encodeURIComponent(error.message),
+                    {cache: 'no-store'});
+    }
+    if (window.fixtureRetry === 1) return;
+    // The desktop smoke runner closes the tab at this title. The server report
+    // separately determines the playback test result and preserves failure details.
+    document.title = 'MediaDesk smoke fixture';
+}
+checkPlayback();
+</script>

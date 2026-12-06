@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "fmovies",
+  "label": "Fmovies",
+  "match": ["fmovies.co", "ww.fmoviess.org"],
+  "media_kind": "vod",
+  "search_url": "https://ww.fmoviess.org/search/?q={q}",
+  "listing_url": "https://ww.fmoviess.org/home/",
+  "extract": "(async () => {\n    const selector = 'a.poster[href]';\n    for (let attempt = 0; attempt < 20 && !document.querySelector(selector); attempt++) {\n        await new Promise(resolve => setTimeout(resolve, 200));\n    }\n    return Array.from(document.querySelectorAll(selector)).flatMap(card => {\n        const url = new URL(card.href);\n        const id = url.pathname.match(/^\\/film\\/([^/]+)\\/?$/)?.[1];\n        const title = card.querySelector('.card-title')?.textContent.trim();\n        if (!id || !title) return [];\n        return [{id, url:url.href, title, thumb:card.querySelector('img')?.getAttribute('data-src')}];\n    });\n})()",
+  "player": {
+    "url_pattern": "^https://ww\\.fmoviess\\.org/film/[^/?#]+",
+    "autoplay": false,
+    "fullscreen_ok": true
+  },
+  "rate": {
+    "min_interval_ms": 1000,
+    "max_concurrent": 1
+  },
+  "author": "hand",
+  "verified_at": null
+}

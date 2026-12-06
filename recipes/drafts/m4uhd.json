@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "m4uhd",
+  "label": "M4UHD",
+  "match": [
+    "m4uhd.page",
+    "ww2.m4uhd.page"
+  ],
+  "media_kind": "vod",
+  "listing_url": "https://ww2.m4uhd.page/home.html",
+  "extract": "(() => Array.from(document.querySelectorAll('a[title][href^=\"watch-movie-\"]')).flatMap(link => {\n     const title = link.title.trim();\n     const id = new URL(link.href).pathname.match(/-(\\d+)\\.html$/)?.[1];\n     return title && id ? [{id,title,url:link.href}] : [];\n }))()",
+  "player": {
+    "url_pattern": "^https://(?:ww2\\.)?m4uhd\\.page/watch-movie-[^/?#]+\\.html$",
+    "autoplay": false,
+    "fullscreen_ok": true
+  },
+  "rate": {
+    "min_interval_ms": 1000,
+    "max_concurrent": 1
+  },
+  "author": "hand",
+  "verified_at": null
+}

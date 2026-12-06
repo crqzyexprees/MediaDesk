@@ -1,0 +1,6 @@
+! MediaDesk starter rules
+||google-analytics.com^$third-party
+||googletagmanager.com^$third-party
+##ins.adsbygoogle
+##[data-ad-slot]
+##iframe[id^="google_ads_iframe"]

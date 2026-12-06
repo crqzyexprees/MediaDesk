@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "internet-archive",
+  "label": "Internet Archive",
+  "match": [
+    "archive.org"
+  ],
+  "media_kind": "vod",
+  "search_url": "https://archive.org/search?query=mediatype%3Amovies+AND+%22{q}%22",
+  "listing_url": "https://archive.org/details/movies",
+  "extract": "(async () => {\n   const endpoint = new URL('/advancedsearch.php', location.origin);\n   const query = new URL(location.href).searchParams.get('query');\n   endpoint.searchParams.set('q', query || 'mediatype:movies');\n   for (const field of ['identifier', 'title']) endpoint.searchParams.append('fl[]', field);\n   endpoint.searchParams.set('rows', '30');\n   endpoint.searchParams.set('output', 'json');\n   const response = await fetch(endpoint);\n   if (!response.ok) throw new Error('Archive search returned HTTP ' + response.status);\n   const data = await response.json();\n   if (!Array.isArray(data.response?.docs)) throw new Error('Archive search response was missing documents');\n   return data.response.docs.map(({identifier, title}) => ({\n       id: identifier, title, url: '/details/' + encodeURIComponent(identifier),\n       thumb: '/services/img/' + encodeURIComponent(identifier)\n   }));\n })()",
+  "player": {
+    "url_pattern": "^https://archive\\.org/details/[^/?#]+",
+    "autoplay": false,
+    "fullscreen_ok": true
+  },
+  "rate": {
+    "min_interval_ms": 500,
+    "max_concurrent": 1
+  },
+  "author": "hand",
+  "verified_at": null
+}

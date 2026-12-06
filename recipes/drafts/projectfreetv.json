@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "projectfreetv",
+  "label": "ProjectFreeTV",
+  "match": ["projectfreetv.sx"],
+  "media_kind": "vod",
+  "search_url": "https://projectfreetv.sx/browse?keyword={q}",
+  "listing_url": "https://projectfreetv.sx/",
+  "extract": "(async () => {\n    const selector = 'a[href*=watch]';\n    for (let attempt = 0; attempt < 20 && !document.querySelector(selector); attempt++) {\n        await new Promise(resolve => setTimeout(resolve, 200));\n    }\n    const items = new Map();\n    for (const link of document.querySelectorAll(selector)) {\n        const url = new URL(link.href);\n        const match = url.pathname.match(/^\\/watch\\/([^/]+)\\/([a-f0-9]{24})\\/?$/i);\n        if (!match || url.origin !== location.origin) continue;\n        const [, slug, id] = match;\n        const item = items.get(id) || {id, url:url.href};\n        const image = link.querySelector('img');\n        const title = link.textContent.trim() || link.getAttribute('title') || image?.alt;\n        item.title = title || item.title || slug.replaceAll('-', ' ');\n        if (image?.currentSrc) item.thumb = image.currentSrc;\n        items.set(id, item);\n    }\n    return Array.from(items.values());\n})()",
+  "player": {
+    "url_pattern": "^https://projectfreetv\\.sx/watch/[^/]+/[a-f0-9]{24}",
+    "autoplay": false,
+    "fullscreen_ok": true
+  },
+  "rate": {
+    "min_interval_ms": 1000,
+    "max_concurrent": 1
+  },
+  "author": "hand",
+  "verified_at": null
+}

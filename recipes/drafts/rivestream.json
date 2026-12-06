@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "rivestream",
+  "label": "RiveStream",
+  "match": [
+    "www.rivestream.app",
+    "watch.rivestream.app"
+  ],
+  "media_kind": "vod",
+  "search_url": "https://www.rivestream.app/search#q={q}",
+  "listing_url": "https://www.rivestream.app/movie",
+  "extract": "(async () => {\n    const read = () => Array.from(document.querySelectorAll('a[href^=\"/detail?\"]')).flatMap(card => {\n        const url = new URL(card.href);\n        const kind = url.searchParams.get('type');\n        const id = url.searchParams.get('id');\n        const title = card.querySelector('h2, h3, h4')?.textContent.trim()\n            || card.innerText.trim().split('\\n')[0];\n        if (url.origin !== location.origin || !['movie', 'tv'].includes(kind)\n            || !id || !/^\\d+$/.test(id) || !title) return [];\n        return [{id: `${kind}-${id}`, url: url.href, title,\n            thumb: card.querySelector('img')?.getAttribute('src')}];\n    });\n    const wait = () => new Promise(resolve => setTimeout(resolve, 200));\n    const query = location.pathname === '/search'\n        ? new URLSearchParams(location.hash.slice(1)).get('q')?.trim()\n        : null;\n    if (query !== null) {\n        if (!query || query.length < 2) return [];\n        const selector = 'input[placeholder^=\"Please enter at least 2 characters\"]';\n        let input;\n        for (let attempt = 0; attempt < 20; attempt++) {\n            input = document.querySelector(selector);\n            if (input && document.body.innerText.includes('Top Searches')) break;\n            await wait();\n        }\n        if (!input) throw new Error('RiveStream search input was unavailable');\n        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;\n        setter.call(input, query);\n        input.dispatchEvent(new InputEvent('input', {bubbles:true, data:query, inputType:'insertText'}));\n    }\n    for (let attempt = 0; attempt < 40; attempt++) {\n        if (query === null || document.body.innerText.includes(`showing result for ${query}`)) {\n            const results = read();\n            if (results.length) return results;\n        }\n        await wait();\n    }\n    return [];\n})()",
+  "player": {
+    "url_pattern": "^https://(?:www|watch)\\.rivestream\\.app/(?:detail|watch)(?:[/?#]|$)",
+    "autoplay": false,
+    "fullscreen_ok": true
+  },
+  "rate": {
+    "min_interval_ms": 1000,
+    "max_concurrent": 1
+  },
+  "author": "hand",
+  "verified_at": null
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MediaDesk
+Comment=Browse media collections with ad and tracker filtering
+Exec=mediadesk run
+Icon=applications-multimedia
+Terminal=false
+Categories=AudioVideo;
+StartupWMClass=mediadesk

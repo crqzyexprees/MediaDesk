@@ -1,0 +1,7 @@
+# A domain also matches its subdomains. Prefix an exception with @@.
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adnxs.com
+scorecardresearch.com
+adsrvr.org

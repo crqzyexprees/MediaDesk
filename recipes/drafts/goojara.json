@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "goojara",
+  "label": "Goojara",
+  "match": [
+    "goojara.to",
+    "ww1.goojara.to"
+  ],
+  "media_kind": "vod",
+  "search_url": null,
+  "listing_url": "https://ww1.goojara.to/watch-movies",
+  "extract": "(() => Array.from(document.querySelectorAll('a[href^=\"/m\"],a[href^=\"/t\"]')).flatMap(link => {\n            const path = new URL(link.href).pathname;\n            const title = link.textContent.trim() || link.title || link.querySelector('img')?.alt;\n            return title && /^\\/[mt][A-Za-z0-9]+$/.test(path)\n                ? [{id:path.slice(1),title,url:link.href,thumb:link.querySelector('img')?.getAttribute('src')}] : [];\n        }))()",
+  "player": {
+    "url_pattern": "^https://(?:ww1\\.)?goojara\\.to/[mt][A-Za-z0-9]+$",
+    "autoplay": false,
+    "fullscreen_ok": true
+  },
+  "rate": {
+    "min_interval_ms": 1000,
+    "max_concurrent": 1
+  },
+  "author": "hand",
+  "verified_at": null
+}

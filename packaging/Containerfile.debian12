@@ -1,0 +1,16 @@
+FROM docker.io/library/rust:1.100.1-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev \
+    libsqlite3-dev bubblewrap gstreamer1.0-tools gstreamer1.0-plugins-good \
+    gstreamer1.0-plugins-bad gstreamer1.0-libav \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+COPY Cargo.toml Cargo.lock ./
+COPY desktop ./desktop
+COPY lists ./lists
+COPY recipes ./recipes
+COPY src ./src
+COPY ui ./ui
+RUN cargo build --release --workspace --locked

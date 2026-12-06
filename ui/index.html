@@ -1,0 +1,2352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediaDesk</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0c1015;
+    --sidebar: #10151c;
+    --surface: #151c25;
+    --surface-hover: #1b2430;
+    --input: #111720;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #e6edf3;
+    --muted: #8b98a8;
+    --accent: #34d399;
+    --accent-hover: #4ade80;
+    --accent-soft: rgba(52, 211, 153, 0.14);
+    --accent-ring: rgba(52, 211, 153, 0.24);
+    --accent-text: #06251a;
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.12);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    --radius: 12px;
+    --radius-sm: 8px;
+    font: 14px/1.5 "Inter", "Cantarell", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Themes */
+body[data-theme="oled"] {
+    --bg: #000000;
+    --sidebar: #060608;
+    --surface: #0d0e12;
+    --surface-hover: #15171e;
+    --input: #08090c;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+}
+body[data-theme="nord"] {
+    --bg: #1e2430;
+    --sidebar: #232a38;
+    --surface: #2a3242;
+    --surface-hover: #323c4f;
+    --input: #202734;
+    --text: #eceff4;
+    --muted: #9aa7bd;
+    --border: rgba(216, 222, 233, 0.1);
+    --border-strong: rgba(216, 222, 233, 0.18);
+}
+body[data-theme="sunset"] {
+    --bg: #141018;
+    --sidebar: #1a1420;
+    --surface: #211a29;
+    --surface-hover: #2a2134;
+    --input: #17121d;
+    --text: #f3ecf8;
+    --muted: #a696b5;
+    --border: rgba(243, 236, 248, 0.09);
+    --border-strong: rgba(243, 236, 248, 0.18);
+}
+body[data-theme="daylight"] {
+    color-scheme: light;
+    --bg: #f4f6f9;
+    --sidebar: #ffffff;
+    --surface: #ffffff;
+    --surface-hover: #f1f5f9;
+    --input: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Accents */
+body[data-accent="emerald"] { --accent: #34d399; --accent-hover: #10b981; --accent-soft: rgba(52, 211, 153, 0.15); --accent-ring: rgba(52, 211, 153, 0.25); --accent-text: #052e1e; }
+body[data-accent="indigo"]  { --accent: #818cf8; --accent-hover: #6366f1; --accent-soft: rgba(129, 140, 248, 0.16); --accent-ring: rgba(129, 140, 248, 0.26); --accent-text: #0f1035; }
+body[data-accent="violet"]  { --accent: #a78bfa; --accent-hover: #8b5cf6; --accent-soft: rgba(167, 139, 250, 0.16); --accent-ring: rgba(167, 139, 250, 0.26); --accent-text: #1e0b3a; }
+body[data-accent="rose"]    { --accent: #fb7185; --accent-hover: #f43f5e; --accent-soft: rgba(251, 113, 133, 0.16); --accent-ring: rgba(251, 113, 133, 0.26); --accent-text: #380712; }
+body[data-accent="amber"]   { --accent: #fbbf24; --accent-hover: #f59e0b; --accent-soft: rgba(251, 191, 36, 0.16); --accent-ring: rgba(251, 191, 36, 0.26); --accent-text: #331c00; }
+body[data-accent="sky"]     { --accent: #38bdf8; --accent-hover: #0ea5e9; --accent-soft: rgba(56, 189, 248, 0.16); --accent-ring: rgba(56, 189, 248, 0.26); --accent-text: #04253a; }
+body[data-theme="daylight"] { --accent-text: #ffffff; }
+body[data-theme="daylight"][data-accent="emerald"] { --accent: #059669; --accent-hover: #047857; }
+body[data-theme="daylight"][data-accent="indigo"]  { --accent: #4f46e5; --accent-hover: #4338ca; }
+body[data-theme="daylight"][data-accent="violet"]  { --accent: #7c3aed; --accent-hover: #6d28d9; }
+body[data-theme="daylight"][data-accent="rose"]    { --accent: #e11d48; --accent-hover: #be123c; }
+body[data-theme="daylight"][data-accent="amber"]   { --accent: #d97706; --accent-hover: #b45309; }
+body[data-theme="daylight"][data-accent="sky"]     { --accent: #0284c7; --accent-hover: #0369a1; }
+
+/* Animations */
+@keyframes viewIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); }
+body {
+    display: flex;
+    overflow: hidden;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+body[data-nav="left"]  { flex-direction: row; }
+body[data-nav="right"] { flex-direction: row-reverse; }
+body[data-nav="top"]   { flex-direction: column; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+/* Navigation Chrome */
+aside {
+    width: 232px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 12px;
+    gap: 14px;
+    user-select: none;
+    transition: background 0.25s ease, border-color 0.25s ease, width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+}
+body.nav-hidden aside {
+    display: none;
+}
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+#show-nav {
+    display: none;
+}
+body.nav-hidden #show-nav {
+    display: inline-flex;
+}
+body[data-nav="right"] aside {
+    border-right: none;
+    border-left: 1px solid var(--border);
+}
+body[data-nav="top"] aside {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 20px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+    overflow-x: auto;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 8px;
+    flex-shrink: 0;
+}
+.brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    background: transparent;
+    border: none;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    box-shadow: none;
+}
+.brand-left:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: transparent;
+    box-shadow: none;
+}
+.brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    color: var(--accent-text);
+    box-shadow: 0 2px 12px var(--accent-ring);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.icon-btn {
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+    border-color: var(--border);
+}
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+body[data-nav="top"] nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+.nav-section {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 10px 10px 4px;
+}
+.nav-section:first-child { padding-top: 0; }
+body[data-nav="top"] .nav-section { display: none; }
+
+nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+}
+body[data-nav="top"] nav button { width: auto; padding: 7px 11px; font-size: 13px; }
+nav button svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.78; transition: transform 0.15s ease; }
+nav button:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+nav button:hover svg { transform: scale(1.08); }
+nav button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-ring);
+}
+nav button[aria-pressed="true"] svg { opacity: 1; }
+
+/* Profile Footer in Sidebar / Topbar */
+.profile-bar {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+body[data-nav="top"] .profile-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    flex-shrink: 0;
+}
+.avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: #0b1016;
+    flex-shrink: 0;
+}
+#profile-switcher {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 13px;
+}
+body[data-nav="top"] #profile-switcher { width: 130px; flex: none; }
+
+/* Main area */
+main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 34px 48px;
+}
+.container {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+.view-animate { animation: viewIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.topbar h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+.topbar .subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Controls & Forms */
+form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+input, select, textarea {
+    font: inherit;
+    background: var(--input);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.2s ease;
+}
+input { flex: 1; min-width: 160px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.7; }
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+textarea {
+    width: 100%;
+    max-width: 540px;
+    display: block;
+    margin-top: 8px;
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", monospace;
+    font-size: 13px;
+    resize: vertical;
+}
+button {
+    font: inherit;
+    font-weight: 500;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    background: var(--surface-hover);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+button:hover:not(:disabled) {
+    border-color: var(--accent-ring);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn-primary, #submit {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+.btn-primary:hover:not(:disabled), #submit:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+.btn-ghost {
+    background: transparent;
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+.btn-danger {
+    color: var(--danger);
+    border-color: rgba(248, 113, 113, 0.3);
+    background: transparent;
+}
+.btn-danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+    border-color: rgba(248, 113, 113, 0.5);
+}
+.form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Alerts & Status */
+#filter-warning {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--warn-soft);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    color: #f59e0b;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+#filter-warning:empty { display: none; }
+#status {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: pre-line;
+}
+#status:empty { display: none; }
+.error { color: var(--danger); font-size: 13px; margin: 6px 0 0; }
+.muted { color: var(--muted); }
+
+/* Sections & Grids */
+section { margin-bottom: 28px; }
+h2 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 22px 0 12px;
+}
+h2:first-child { margin-top: 0; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+/* Cards */
+article {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: cardIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+article:hover {
+    border-color: var(--accent-ring);
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+article .card-play {
+    background: transparent;
+    border: none;
+    padding: 0;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    box-shadow: none;
+}
+article .card-play:hover {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: none;
+}
+.meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--border);
+    color: var(--muted);
+}
+.pill-accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.card-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.card-footer button, .card-footer select { font-size: 12px; padding: 5px 10px; }
+article .favorite[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-ring);
+}
+.website-address { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.site-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.site-actions button { font-size: 12px; padding: 6px 12px; }
+
+/* Settings cards */
+.settings-stack { display: grid; gap: 16px; max-width: 740px; }
+.settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: cardIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.settings-card h2 { margin: 0; font-size: 15px; }
+.settings-card p { margin: 0; font-size: 13px; color: var(--muted); }
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+.toggle-label input[type="checkbox"] {
+    flex: none;
+    min-width: auto;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.segmented {
+    display: inline-flex;
+    background: var(--input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+}
+.segmented button {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--muted);
+    box-shadow: none;
+}
+.segmented button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+.swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    padding: 0;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.swatch:hover { transform: scale(1.12); }
+.swatch[aria-pressed="true"] { border-color: var(--text); transform: scale(1.12); }
+
+.user-list { display: grid; gap: 8px; }
+.user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    flex-wrap: wrap;
+}
+.user-row-left { display: flex; align-items: center; gap: 10px; }
+.user-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.inline-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+.source-list { display: grid; gap: 8px; }
+.source-row { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px 16px; }
+.source-info { display: flex; flex-direction: column; gap: 2px; }
+.source-info span { font-weight: 600; font-size: 14px; }
+.source-info small { color: var(--muted); font-size: 12px; }
+.toolbar-inline { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+
+/* Lock Screen Overlay */
+#lock-overlay, #add-user-overlay, #pull-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(8, 11, 16, 0.86);
+    backdrop-filter: blur(18px);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+#lock-overlay[hidden], #add-user-overlay[hidden], #pull-overlay[hidden] { display: none; }
+.pull-card {
+    width: min(100%, 660px);
+    max-height: 82vh;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: modalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pull-list {
+    overflow-y: auto;
+    max-height: 44vh;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+}
+.pull-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+}
+.pull-item input[type="checkbox"] { flex: none; min-width: auto; width: 16px; height: 16px; accent-color: var(--accent); }
+.pull-item-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pull-item-meta strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pull-item-meta small { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.import-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.import-panel-head strong { font-size: 14px; }
+article.is-off { opacity: 0.55; }
+.modal-fields {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+.modal-actions {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+}
+.lock-card {
+    width: min(100%, 380px);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    animation: modalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lock-card.shake { animation: shake 0.34s ease; }
+.lock-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0b1016;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+.lock-card h2 { margin: 0; font-size: 19px; }
+.lock-card p { margin: 0; font-size: 13px; color: var(--muted); }
+.lock-card form {
+    width: 100%;
+    padding: 0;
+    margin: 4px 0 0;
+    border: none;
+    background: transparent;
+}
+.lock-users {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+}
+.lock-users button { font-size: 12px; padding: 5px 10px; }
+</style>
+</head>
+<body data-theme="midnight" data-accent="emerald" data-nav="left">
+<aside>
+    <div class="brand">
+        <button type="button" id="brand-home" class="brand-left" title="Go to Home" aria-label="MediaDesk Home">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <span>MediaDesk</span>
+        </button>
+        <button type="button" id="toggle-nav" class="icon-btn" title="Hide navigation bar (Ctrl+B)" aria-label="Hide navigation bar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+    </div>
+    <nav aria-label="Library">
+        <div class="nav-section">Discover</div>
+        <button type="button" data-view="search" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Search sites
+        </button>
+        <button type="button" data-view="saved" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Saved results
+        </button>
+        <div class="nav-section">Library</div>
+        <button type="button" data-view="history" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            History
+        </button>
+        <button type="button" data-view="favorites" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+            Favorites
+        </button>
+        <button type="button" data-view="collections" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            Collections
+        </button>
+        <div class="nav-section">Manage</div>
+        <button type="button" data-view="sites" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>
+            Sites
+        </button>
+        <button type="button" data-view="settings" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+        </button>
+    </nav>
+    <div class="profile-bar">
+        <div id="active-avatar" class="avatar" style="background:#34d399">D</div>
+        <select id="profile-switcher" aria-label="Switch user profile"></select>
+        <button type="button" id="lock-now" class="icon-btn" title="Lock profile" aria-label="Lock profile" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+    </div>
+</aside>
+
+<main>
+<div class="container" id="workspace">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button type="button" id="show-nav" class="icon-btn" title="Show navigation bar (Ctrl+B)" aria-label="Show navigation bar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+            </button>
+            <div>
+                <h1 id="view-title">Search sites</h1>
+                <p class="subtitle" id="view-subtitle">Search across enabled sources or filter by a collection.</p>
+            </div>
+        </div>
+        <button type="button" id="open" class="btn-ghost">Browse Internet Archive</button>
+    </div>
+
+    <form id="search" novalidate>
+        <input type="search" id="query" maxlength="200" placeholder="Search media sites…" aria-label="Search media sites">
+        <select id="search-collection" aria-label="Search scope">
+            <option value="all-sources">All sources</option>
+            <option value="all-collections">All collections</option>
+        </select>
+        <button id="submit">Search</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+    </form>
+
+    <form id="collection-form" novalidate hidden style="display:none">
+        <input id="collection-name" maxlength="80" placeholder="New or updated collection name…" aria-label="New collection name">
+        <button class="btn-primary">Create collection</button>
+        <label class="form-label">Show <select id="collection-list"></select></label>
+        <button type="button" id="rename-collection" hidden>Rename</button>
+        <button type="button" id="delete-collection" class="btn-danger" hidden>Delete</button>
+    </form>
+
+    <form id="website-form" aria-label="Add website" novalidate hidden style="display:none">
+        <input id="website-url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="https://example.org" aria-label="Website address">
+        <input id="website-label" maxlength="80" placeholder="Name (optional)" aria-label="Website name (optional)">
+        <select id="website-collection" aria-label="Collection (optional)"><option value="">No collection</option></select>
+        <button class="btn-primary">Add website</button>
+    </form>
+
+    <p role="status" id="filter-warning"></p>
+    <p role="status" id="status"></p>
+    <div id="results"></div>
+</div>
+</main>
+
+<div id="lock-overlay" hidden>
+    <div class="lock-card" id="lock-card">
+        <div class="lock-avatar" id="lock-avatar">D</div>
+        <h2 id="lock-title">Profile Locked</h2>
+        <p id="lock-subtitle">Enter your PIN to continue.</p>
+        <form id="lock-form" novalidate>
+            <input type="password" id="lock-pin" maxlength="32" placeholder="Enter PIN…" aria-label="PIN" autocomplete="off">
+            <button class="btn-primary" id="lock-submit">Unlock</button>
+            <button type="button" id="lock-cancel" hidden>Cancel</button>
+        </form>
+        <p class="error" id="lock-error"></p>
+        <div class="lock-users" id="lock-users"></div>
+    </div>
+</div>
+
+<div id="add-user-overlay" hidden>
+    <div class="lock-card">
+        <div class="lock-avatar" id="add-user-avatar" style="background:#34d399">+</div>
+        <h2>Add User</h2>
+        <p>Each user gets separate collections, saved websites, favorites, history, and themes.</p>
+        <form id="add-user-form" class="modal-fields" novalidate>
+            <input id="add-user-name" maxlength="40" placeholder="User name…" aria-label="User name" autocomplete="off">
+            <div class="swatch-row" id="add-user-colors" style="justify-content:center"></div>
+            <input type="password" id="add-user-pin" maxlength="32" placeholder="Optional PIN (4–32 chars)" aria-label="Optional PIN" autocomplete="off">
+            <p class="error" id="add-user-error"></p>
+            <div class="modal-actions">
+                <button type="button" id="add-user-cancel">Cancel</button>
+                <button class="btn-primary">Create user</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="pull-overlay" hidden>
+    <div class="pull-card">
+        <div class="import-panel-head">
+            <strong id="pull-title">Pulled links</strong>
+            <div style="display:flex;gap:6px">
+                <button type="button" id="pull-select-all">Select all</button>
+                <button type="button" id="pull-select-none">None</button>
+            </div>
+        </div>
+        <input type="search" id="pull-filter" placeholder="Filter links…" aria-label="Filter pulled links">
+        <div class="pull-list" id="pull-list"></div>
+        <div class="modal-actions">
+            <button type="button" id="pull-cancel">Cancel</button>
+            <button type="button" id="pull-import" class="btn-primary">Import selected</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const byId = id => document.getElementById(id);
+const send = action => window.ipc.postMessage(JSON.stringify(action));
+const status = byId('status');
+const results = byId('results');
+const query = byId('query');
+const cancel = byId('cancel');
+
+const VIEW_META = {
+    search: ['Search sites', 'Search across enabled sources or filter by a collection.'],
+    saved: ['Saved results', 'Search your local SQLite media index.'],
+    history: ['History', 'Recently opened items and saved playback positions.'],
+    favorites: ['Favorites', 'Your pinned videos and streams.'],
+    collections: ['Collections', 'Organize media items and saved websites into lists.'],
+    sites: ['Sites', 'Manage saved websites and enabled search sources.'],
+    settings: ['Settings', 'Themes, layout, users, lock, filtering, and downloads.'],
+};
+const THEMES = [
+    ['midnight', 'Midnight'],
+    ['oled', 'OLED'],
+    ['nord', 'Nord'],
+    ['sunset', 'Sunset'],
+    ['daylight', 'Daylight'],
+];
+const ACCENTS = [
+    ['emerald', '#34d399'],
+    ['indigo', '#818cf8'],
+    ['violet', '#a78bfa'],
+    ['rose', '#fb7185'],
+    ['amber', '#fbbf24'],
+    ['sky', '#38bdf8'],
+];
+const NAVS = [
+    ['left', 'Left'],
+    ['top', 'Top'],
+    ['right', 'Right'],
+];
+
+let selectedView = 'search';
+let timer;
+let sequence = 0;
+let active = null;
+let resultCount = 0;
+let errorCount = 0;
+const queries = {search:'', saved:''};
+let collections = [];
+let selectedCollection = null;
+let viewOffset = 0;
+let uiPrefs = {theme:'midnight', accent:'emerald', nav:'left', autolock:0};
+let profileState = {active:'default', locked:false, profiles:[]};
+let pendingSwitchTarget = null;
+let lastActivityAt = Date.now();
+
+function bumpActivity() { lastActivityAt = Date.now(); }
+for (const ev of ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart']) {
+    document.addEventListener(ev, bumpActivity, {passive:true});
+}
+setInterval(() => {
+    const mins = Number(uiPrefs.autolock || 0);
+    if (!mins || profileState.locked) return;
+    const current = profileState.profiles.find(p => p.id === profileState.active);
+    if (!current?.locked) return;
+    if (Date.now() - lastActivityAt >= mins * 60 * 1000) {
+        send({action:'lock'});
+    }
+}, 30000);
+
+function formatDuration(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return h > 0
+        ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        : `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function applyUiPrefs(prefs) {
+    uiPrefs = {...uiPrefs, ...prefs};
+    document.body.dataset.theme = uiPrefs.theme;
+    document.body.dataset.accent = uiPrefs.accent;
+    document.body.dataset.nav = uiPrefs.nav;
+}
+
+function saveUiPrefs(partial) {
+    applyUiPrefs(partial);
+    send({action:'ui_prefs', ...uiPrefs});
+}
+
+function showLockModal(mode, target, errorText = '') {
+    const overlay = byId('lock-overlay');
+    const card = byId('lock-card');
+    const avatar = byId('lock-avatar');
+    const title = byId('lock-title');
+    const subtitle = byId('lock-subtitle');
+    const pinInput = byId('lock-pin');
+    const err = byId('lock-error');
+    const cancelBtn = byId('lock-cancel');
+    const users = byId('lock-users');
+
+    avatar.textContent = (target.name || '?')[0].toUpperCase();
+    avatar.style.background = target.color || '#34d399';
+    title.textContent = target.name || 'Locked';
+    subtitle.textContent = mode === 'switch' ? 'Enter PIN to switch to this user.' : 'Enter PIN to unlock this profile.';
+    cancelBtn.hidden = mode !== 'switch';
+    err.textContent = errorText || '';
+    pinInput.value = '';
+    users.replaceChildren();
+    if (mode === 'locked' && profileState.profiles.length > 1) {
+        for (const p of profileState.profiles) {
+            if (p.id === target.id) continue;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Switch to ' + p.name + (p.locked ? ' 🔒' : '');
+            btn.onclick = () => send({action:'switch_profile', id:p.id});
+            users.append(btn);
+        }
+    }
+    overlay.hidden = false;
+    if (errorText) {
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+    }
+    pinInput.focus();
+}
+
+function hideLockModal() {
+    pendingSwitchTarget = null;
+    byId('lock-overlay').hidden = true;
+    byId('lock-error').textContent = '';
+    byId('lock-pin').value = '';
+}
+
+function renderProfileBar() {
+    const switcher = byId('profile-switcher');
+    const avatar = byId('active-avatar');
+    const lockBtn = byId('lock-now');
+    switcher.replaceChildren();
+    for (const p of profileState.profiles) {
+        switcher.append(new Option(p.name + (p.locked ? ' 🔒' : ''), p.id));
+    }
+    switcher.append(new Option('+ Add user…', '__add__'));
+    switcher.value = profileState.active;
+    const current = profileState.profiles.find(p => p.id === profileState.active);
+    if (current) {
+        avatar.textContent = (current.name || 'U')[0].toUpperCase();
+        avatar.style.background = current.color || '#34d399';
+        lockBtn.hidden = !current.locked;
+        if (profileState.locked) {
+            pendingSwitchTarget = null;
+            showLockModal('locked', current);
+        } else if (!pendingSwitchTarget) {
+            hideLockModal();
+        }
+    }
+}
+
+function searchScope() {
+    const value = byId('search-collection').value;
+    if (value === 'all-collections') return {scope:'all-collections', collection_id:null};
+    if (!value || value === 'all-sources') return {scope:'all-sources', collection_id:null};
+    return {scope:'collection', collection_id:Number(value)};
+}
+
+function searchCollectionId() {
+    return searchScope().collection_id;
+}
+
+function syncCollectionSelects() {
+    const searchSelect = byId('search-collection');
+    const previousSearch = searchSelect.value;
+    searchSelect.replaceChildren(
+        new Option('All sources', 'all-sources'),
+        new Option('All collections', 'all-collections'),
+    );
+    for (const collection of collections) searchSelect.append(new Option(collection.name, String(collection.id)));
+    if (
+        previousSearch === 'all-sources'
+        || previousSearch === 'all-collections'
+        || collections.some(c => String(c.id) === previousSearch)
+    ) {
+        searchSelect.value = previousSearch;
+    } else {
+        searchSelect.value = 'all-sources';
+    }
+
+    const websiteSelect = byId('website-collection');
+    const previousWebsite = websiteSelect.value;
+    websiteSelect.replaceChildren(new Option('No collection', ''));
+    for (const collection of collections) websiteSelect.append(new Option(collection.name, String(collection.id)));
+    if (collections.some(c => String(c.id) === previousWebsite)) websiteSelect.value = previousWebsite;
+}
+
+function twoClickConfirm(button, initialLabel, confirmLabel, onConfirm) {
+    let armed = false;
+    let resetTimer = null;
+    button.textContent = initialLabel;
+    button.onclick = () => {
+        if (!armed) {
+            armed = true;
+            button.textContent = confirmLabel;
+            resetTimer = setTimeout(() => {
+                armed = false;
+                button.textContent = initialLabel;
+            }, 4000);
+        } else {
+            clearTimeout(resetTimer);
+            armed = false;
+            button.textContent = initialLabel;
+            onConfirm();
+        }
+    };
+}
+
+function parseBulkLinks(text) {
+    const seen = new Set();
+    const out = [];
+    for (const rawLine of text.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) continue;
+        // Support CSV (url,name or name,url) and plain lines containing URLs
+        const urlMatch = line.match(/https?:\/\/[^\s,"'<>]+/i);
+        let url = '';
+        let label = '';
+        if (line.includes(',')) {
+            const cols = line.split(',').map(c => c.trim().replace(/^"(.*)"$/, '$1').trim());
+            const urlIdx = cols.findIndex(c => /^https?:\/\//i.test(c) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(c));
+            if (urlIdx === -1) continue;
+            if (/^(url|link|website|href)$/i.test(cols[urlIdx])) continue;
+            url = cols[urlIdx];
+            label = cols.find((c, i) => i !== urlIdx && c && !/^(name|title|label)$/i.test(c)) || '';
+        } else if (urlMatch) {
+            url = urlMatch[0];
+            label = line.replace(url, '').replace(/^[-–—|:\s]+|[-–—|:\s]+$/g, '').trim();
+        } else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(line)) {
+            url = line;
+        } else {
+            continue;
+        }
+        const key = url.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({url, label: label.slice(0, 80)});
+        if (out.length >= 500) break;
+    }
+    return out;
+}
+
+let collectionImportMode = 'single';
+function renderCollectionImporter(target, collectionId) {
+    const panel = document.createElement('div');
+    panel.className = 'import-panel';
+
+    const head = document.createElement('div');
+    head.className = 'import-panel-head';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Add websites to this collection';
+    const tabs = document.createElement('div');
+    tabs.className = 'segmented';
+    const modes = [['single', 'Single link'], ['pull', 'Pull from page'], ['file', 'Upload .txt / .csv']];
+    const body = document.createElement('div');
+
+    function drawMode() {
+        body.replaceChildren();
+        for (const btn of tabs.children) {
+            btn.setAttribute('aria-pressed', String(btn.dataset.mode === collectionImportMode));
+        }
+        if (collectionImportMode === 'single') {
+            const f = document.createElement('form');
+            f.className = 'inline-form';
+            f.noValidate = true;
+            const urlIn = document.createElement('input');
+            urlIn.placeholder = 'https://example.org';
+            urlIn.maxLength = 2048;
+            const labelIn = document.createElement('input');
+            labelIn.placeholder = 'Name (optional)';
+            labelIn.maxLength = 80;
+            const btn = document.createElement('button');
+            btn.className = 'btn-primary';
+            btn.textContent = 'Add link';
+            f.onsubmit = event => {
+                event.preventDefault();
+                if (!urlIn.value.trim()) { status.textContent = 'Enter a website address.'; urlIn.focus(); return; }
+                send({action:'bulk_add_websites', collection_id:collectionId, links:[{url:urlIn.value.trim(), label:labelIn.value.trim()}]});
+                urlIn.value = '';
+                labelIn.value = '';
+            };
+            f.append(urlIn, labelIn, btn);
+            body.append(f);
+        } else if (collectionImportMode === 'pull') {
+            const f = document.createElement('form');
+            f.className = 'inline-form';
+            f.noValidate = true;
+            const urlIn = document.createElement('input');
+            urlIn.placeholder = 'Paste a big list / directory page URL…';
+            urlIn.maxLength = 2048;
+            const btn = document.createElement('button');
+            btn.className = 'btn-primary';
+            btn.textContent = 'Pull links';
+            f.onsubmit = event => {
+                event.preventDefault();
+                if (!urlIn.value.trim()) { status.textContent = 'Enter a page URL to pull links from.'; urlIn.focus(); return; }
+                send({action:'pull_links', url:urlIn.value.trim(), collection_id:collectionId});
+            };
+            f.append(urlIn, btn);
+            body.append(f);
+        } else {
+            const wrap = document.createElement('div');
+            wrap.style.display = 'flex';
+            wrap.style.flexDirection = 'column';
+            wrap.style.gap = '8px';
+            const row = document.createElement('div');
+            row.style.display = 'flex';
+            row.style.gap = '8px';
+            row.style.alignItems = 'center';
+            row.style.flexWrap = 'wrap';
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = '.txt,.csv,text/plain,text/csv';
+            fileInput.style.display = 'none';
+            const pickBtn = document.createElement('button');
+            pickBtn.type = 'button';
+            pickBtn.textContent = 'Choose .txt / .csv file';
+            pickBtn.onclick = () => fileInput.click();
+            const hint = document.createElement('small');
+            hint.className = 'muted';
+            hint.textContent = 'Supports one URL per line or CSV (url,name / name,url).';
+            const area = document.createElement('textarea');
+            area.rows = 4;
+            area.placeholder = 'Or paste links here (one per line or CSV)…';
+            area.style.maxWidth = '100%';
+            fileInput.onchange = async () => {
+                const file = fileInput.files?.[0];
+                if (!file) return;
+                area.value = await file.text();
+                const parsed = parseBulkLinks(area.value);
+                hint.textContent = `Loaded ${file.name} (${parsed.length} links detected)`;
+                fileInput.value = '';
+            };
+            const importBtn = document.createElement('button');
+            importBtn.type = 'button';
+            importBtn.className = 'btn-primary';
+            importBtn.textContent = 'Import all links';
+            importBtn.onclick = () => {
+                const links = parseBulkLinks(area.value);
+                if (!links.length) { status.textContent = 'No valid links found to import.'; return; }
+                send({action:'bulk_add_websites', collection_id:collectionId, links});
+                area.value = '';
+            };
+            row.append(fileInput, pickBtn, importBtn, hint);
+            wrap.append(row, area);
+            body.append(wrap);
+        }
+    }
+
+    for (const [id, label] of modes) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.mode = id;
+        b.textContent = label;
+        b.onclick = () => { collectionImportMode = id; drawMode(); };
+        tabs.append(b);
+    }
+    head.append(heading, tabs);
+    panel.append(head, body);
+    drawMode();
+    target.append(panel);
+}
+
+let pulledState = {collectionId:null, links:[]};
+function openPullModal(collectionId, links) {
+    pulledState = {collectionId, links: links.map(l => ({...l, checked:true}))};
+    byId('pull-title').textContent = `Found ${links.length} links — choose which to save`;
+    byId('pull-filter').value = '';
+    renderPullList();
+    byId('pull-overlay').hidden = false;
+    byId('pull-filter').focus();
+}
+function renderPullList() {
+    const filter = byId('pull-filter').value.trim().toLowerCase();
+    const list = byId('pull-list');
+    list.replaceChildren();
+    let selectedCount = 0;
+    for (const item of pulledState.links) {
+        if (item.checked) selectedCount++;
+        if (filter && !item.label.toLowerCase().includes(filter) && !item.url.toLowerCase().includes(filter)) continue;
+        const row = document.createElement('label');
+        row.className = 'pull-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = item.checked;
+        cb.onchange = () => {
+            item.checked = cb.checked;
+            updatePullCount();
+        };
+        const meta = document.createElement('div');
+        meta.className = 'pull-item-meta';
+        const strong = document.createElement('strong');
+        strong.textContent = item.label || item.url;
+        const small = document.createElement('small');
+        small.textContent = item.url;
+        meta.append(strong, small);
+        row.append(cb, meta);
+        list.append(row);
+    }
+    byId('pull-import').textContent = `Import selected (${selectedCount})`;
+    byId('pull-import').disabled = selectedCount === 0;
+}
+function updatePullCount() {
+    const count = pulledState.links.filter(l => l.checked).length;
+    byId('pull-import').textContent = `Import selected (${count})`;
+    byId('pull-import').disabled = count === 0;
+}
+byId('pull-filter').oninput = renderPullList;
+byId('pull-select-all').onclick = () => { pulledState.links.forEach(l => l.checked = true); renderPullList(); };
+byId('pull-select-none').onclick = () => { pulledState.links.forEach(l => l.checked = false); renderPullList(); };
+byId('pull-cancel').onclick = () => { byId('pull-overlay').hidden = true; };
+byId('pull-overlay').onclick = event => { if (event.target === byId('pull-overlay')) byId('pull-overlay').hidden = true; };
+byId('pull-import').onclick = () => {
+    const selected = pulledState.links.filter(l => l.checked).map(({url, label}) => ({url, label}));
+    if (!selected.length) return;
+    send({action:'bulk_add_websites', collection_id:pulledState.collectionId, links:selected});
+    byId('pull-overlay').hidden = true;
+};
+
+function renderWebsites(target, websites, mode, searchQuery = '') {
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    websites.forEach((website, idx) => {
+        const row = document.createElement('article');
+        row.dataset.filterText = (website.label + ' ' + website.url).toLowerCase();
+        row.style.animationDelay = Math.min(idx * 25, 220) + 'ms';
+        if (
+            (mode === 'collection' && (website.enabled === false || website.global_enabled === false))
+            || (mode === 'sites' && website.global_enabled === false)
+        ) {
+            row.classList.add('is-off');
+        }
+        const label = document.createElement('strong');
+        label.textContent = website.label;
+        const address = document.createElement('small');
+        address.className = 'website-address';
+        address.textContent = website.url;
+        row.append(label, address);
+        const meta = document.createElement('div');
+        meta.className = 'meta-row';
+        if (mode === 'sites' && website.global_enabled === false) {
+            const off = document.createElement('span');
+            off.className = 'pill';
+            off.textContent = 'Turned off';
+            meta.append(off);
+        } else if (mode === 'collection' && website.enabled === false) {
+            const off = document.createElement('span');
+            off.className = 'pill';
+            off.textContent = 'Turned off';
+            meta.append(off);
+        } else if (mode === 'collection' && website.global_enabled === false) {
+            const off = document.createElement('span');
+            off.className = 'pill';
+            off.textContent = 'Turned off in Sites';
+            meta.append(off);
+        }
+        if (website.search_url) {
+            const searchable = document.createElement('span');
+            searchable.className = 'pill';
+            searchable.textContent = 'Searchable';
+            meta.append(searchable);
+        }
+        if (website.collections?.length) {
+            for (const name of website.collections) {
+                const pill = document.createElement('span');
+                pill.className = 'pill pill-accent';
+                pill.textContent = name;
+                meta.append(pill);
+            }
+        }
+        if (meta.childElementCount) row.append(meta);
+        const actions = document.createElement('div');
+        actions.className = 'site-actions';
+        if (mode === 'search' && searchQuery && website.search_url) {
+            const searchBtn = document.createElement('button');
+            searchBtn.type = 'button';
+            searchBtn.className = 'btn-primary';
+            searchBtn.textContent = `Search "${searchQuery.slice(0, 18)}"`;
+            searchBtn.onclick = () => {
+                const targetUrl = website.search_url.replaceAll('{q}', encodeURIComponent(searchQuery));
+                send({action:'open_url', url:targetUrl, label:`${website.label}: ${searchQuery}`});
+            };
+            actions.append(searchBtn);
+        }
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = (mode === 'search' && searchQuery && website.search_url) ? '' : 'btn-primary';
+        open.textContent = 'Open';
+        open.dataset.openWebsite = '';
+        open.setAttribute('aria-label', 'Open ' + website.label);
+        open.onclick = () => send({action:'open_website', id:website.id});
+        actions.append(open);
+        if (mode === 'sites') {
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            const isOn = website.global_enabled !== false;
+            toggle.textContent = isOn ? 'Turn off' : 'Turn on';
+            toggle.setAttribute('aria-label', (isOn ? 'Turn off ' : 'Turn on ') + website.label);
+            toggle.onclick = () => send({action:'set_website_enabled', id:website.id, enabled:!isOn});
+            const editSearch = document.createElement('button');
+            editSearch.type = 'button';
+            editSearch.textContent = website.search_url ? 'Edit search URL' : '+ Search URL';
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-danger';
+            remove.setAttribute('aria-label', 'Remove ' + website.label);
+            twoClickConfirm(remove, 'Remove', 'Confirm remove', () => send({action:'remove_website', id:website.id}));
+            actions.append(toggle, editSearch, remove);
+
+            const searchForm = document.createElement('form');
+            searchForm.className = 'inline-form';
+            searchForm.noValidate = true;
+            searchForm.hidden = true;
+            searchForm.style.display = 'none';
+            const tplInput = document.createElement('input');
+            tplInput.placeholder = 'https://site.org/search?q={q}';
+            tplInput.value = website.search_url || '';
+            const saveTpl = document.createElement('button');
+            saveTpl.className = 'btn-primary';
+            saveTpl.textContent = 'Save';
+            searchForm.onsubmit = event => {
+                event.preventDefault();
+                send({action:'set_website_search_url', id:website.id, search_url:tplInput.value});
+            };
+            searchForm.append(tplInput, saveTpl);
+            editSearch.onclick = () => {
+                const show = searchForm.hidden;
+                searchForm.hidden = !show;
+                searchForm.style.display = show ? 'flex' : 'none';
+                if (show) tplInput.focus();
+            };
+            row.append(actions, searchForm);
+        } else if (mode === 'collection' && selectedCollection !== null) {
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            const isOn = website.enabled !== false;
+            toggle.textContent = isOn ? 'Turn off' : 'Turn on';
+            toggle.setAttribute('aria-label', (isOn ? 'Turn off ' : 'Turn on ') + website.label);
+            toggle.onclick = () => send({action:'set_collection_website_enabled', id:selectedCollection, website_id:website.id, enabled:!isOn});
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-danger';
+            remove.textContent = 'Remove';
+            remove.onclick = () => send({action:'collection_website', id:selectedCollection, website_id:website.id, add:false});
+            actions.append(toggle, remove);
+            row.append(actions);
+        } else {
+            row.append(actions);
+        }
+        if (mode === 'sites' && collections.length) {
+            const select = document.createElement('select');
+            select.setAttribute('aria-label', 'Add ' + website.label + ' to collection');
+            select.append(new Option('Add to collection…', ''));
+            for (const collection of collections) select.append(new Option(collection.name, collection.id));
+            select.onchange = () => {
+                if (select.value) send({action:'collection_website', id:Number(select.value), website_id:website.id, add:true});
+                select.value = '';
+            };
+            row.append(select);
+        }
+        grid.append(row);
+    });
+    target.append(grid);
+    return grid;
+}
+
+function stopSearch() {
+    clearTimeout(timer);
+    if (active !== null) send({action:'cancel'});
+    active = null;
+    cancel.hidden = true;
+}
+
+function update() {
+    stopSearch();
+    results.replaceChildren();
+    viewOffset = 0;
+    const text = query.value.trim();
+    const {scope, collection_id: collectionId} = searchScope();
+    if (selectedView === 'settings') {
+        send({action:'settings'});
+    } else if (selectedView === 'sites') {
+        send({action:'sites'});
+    } else if (selectedView === 'collections') {
+        send({action:'collections'});
+    } else if (selectedView !== 'search') {
+        status.textContent = 'Loading library…';
+        send({action:'view', view:selectedView, query:text, offset:0, collection_id:selectedView === 'saved' ? collectionId : null});
+    } else if (text || collectionId !== null) {
+        resultCount = 0;
+        errorCount = 0;
+        active = ++sequence;
+        cancel.hidden = false;
+        status.textContent = 'Searching…';
+        send({action:'search', request:active, query:text, scope, collection_id:collectionId});
+    } else {
+        status.textContent = '';
+    }
+}
+
+function openView(view) {
+    if (selectedView in queries) queries[selectedView] = query.value;
+    selectedView = view;
+    const workspace = byId('workspace');
+    workspace.classList.remove('view-animate');
+    void workspace.offsetWidth;
+    workspace.classList.add('view-animate');
+
+    const [title, subtitle] = VIEW_META[view] || [view, ''];
+    byId('view-title').textContent = title;
+    byId('view-subtitle').textContent = subtitle;
+    for (const button of document.querySelectorAll('nav button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    }
+    byId('search').hidden = !(view in queries);
+    byId('search').style.display = view in queries ? 'flex' : 'none';
+    byId('collection-form').style.display = view === 'collections' ? 'flex' : 'none';
+    byId('collection-form').hidden = view !== 'collections';
+    byId('website-form').style.display = view === 'sites' ? 'flex' : 'none';
+    byId('website-form').hidden = view !== 'sites';
+    byId('open').hidden = view !== 'search';
+    query.value = queries[view] || '';
+    query.placeholder = view === 'saved' ? 'Search saved results…' : 'Search media sites…';
+    query.setAttribute('aria-label', query.placeholder);
+    update();
+}
+
+function renderItems(target, items, showSource, existingGrid = null) {
+    const grid = existingGrid || document.createElement('div');
+    if (!existingGrid) grid.className = 'grid';
+    items.forEach((item, idx) => {
+        const card = document.createElement('article');
+        card.style.animationDelay = Math.min(idx * 20, 220) + 'ms';
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'card-play';
+        play.textContent = item.title;
+        play.onclick = () => send({action:'play', key:item.key});
+        card.append(play);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta-row';
+        if (showSource) {
+            const site = document.createElement('span');
+            site.className = 'pill';
+            site.textContent = item.site;
+            meta.append(site);
+        }
+        if (Number.isFinite(item.duration) && item.duration > 0) {
+            const dur = document.createElement('span');
+            dur.className = 'pill';
+            dur.textContent = formatDuration(item.duration);
+            meta.append(dur);
+        }
+        if (item.completed || item.position !== null) {
+            const progress = document.createElement('span');
+            progress.className = item.completed ? 'pill pill-accent' : 'pill';
+            const seconds = Math.floor(item.position ?? 0);
+            const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+            progress.textContent = item.completed ? 'Completed' : 'At ' + time;
+            meta.append(progress);
+        }
+        if (meta.childElementCount) card.append(meta);
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+        const favorite = document.createElement('button');
+        favorite.type = 'button';
+        favorite.className = 'favorite';
+        favorite.dataset.key = item.key;
+        function mark(selected) {
+            favorite.textContent = selected ? '★ Favorited' : '☆ Favorite';
+            favorite.setAttribute('aria-pressed', String(selected));
+        }
+        mark(item.favorite);
+        favorite.onclick = () => {
+            const selected = favorite.getAttribute('aria-pressed') !== 'true';
+            mark(selected);
+            send({action:'favorite', key:item.key, selected});
+            if (!selected && selectedView === 'favorites') update();
+        };
+        footer.append(favorite);
+
+        if (selectedView === 'history') {
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-danger';
+            remove.textContent = 'Remove';
+            remove.onclick = () => send({action:'remove_history', key:item.key});
+            footer.append(remove);
+        }
+        if (selectedView === 'collections' && selectedCollection !== null) {
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-danger';
+            remove.textContent = 'Remove';
+            remove.onclick = () => send({action:'collection_item', id:selectedCollection, key:item.key, add:false});
+            footer.append(remove);
+        } else if (collections.length) {
+            const select = document.createElement('select');
+            select.setAttribute('aria-label', 'Add ' + item.title + ' to collection');
+            select.append(new Option('+ Collection…', ''));
+            for (const collection of collections) select.append(new Option(collection.name, collection.id));
+            select.onchange = () => {
+                if (select.value) send({action:'collection_item', id:Number(select.value), key:item.key, add:true});
+                select.value = '';
+            };
+            footer.append(select);
+        }
+        card.append(footer);
+        grid.append(card);
+    });
+    if (!existingGrid) target.append(grid);
+    return grid;
+}
+
+function renderSettings(message) {
+    results.replaceChildren();
+    const stack = document.createElement('div');
+    stack.className = 'settings-stack';
+
+    // Appearance card
+    const appCard = document.createElement('div');
+    appCard.className = 'settings-card';
+    const appHead = document.createElement('h2');
+    appHead.textContent = 'Appearance & Layout';
+
+    const themeRow = document.createElement('div');
+    themeRow.className = 'settings-row';
+    const themeLabel = document.createElement('span');
+    themeLabel.textContent = 'Theme';
+    const themeSeg = document.createElement('div');
+    themeSeg.className = 'segmented';
+    for (const [id, label] of THEMES) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.setAttribute('aria-pressed', String(uiPrefs.theme === id));
+        b.onclick = () => {
+            saveUiPrefs({theme:id});
+            for (const other of themeSeg.children) other.setAttribute('aria-pressed', String(other === b));
+        };
+        themeSeg.append(b);
+    }
+    themeRow.append(themeLabel, themeSeg);
+
+    const accentRow = document.createElement('div');
+    accentRow.className = 'settings-row';
+    const accentLabel = document.createElement('span');
+    accentLabel.textContent = 'Accent color';
+    const swatches = document.createElement('div');
+    swatches.className = 'swatch-row';
+    for (const [id, hex] of ACCENTS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch';
+        b.style.background = hex;
+        b.title = id;
+        b.setAttribute('aria-label', id + ' accent');
+        b.setAttribute('aria-pressed', String(uiPrefs.accent === id));
+        b.onclick = () => {
+            saveUiPrefs({accent:id});
+            for (const other of swatches.children) other.setAttribute('aria-pressed', String(other === b));
+        };
+        swatches.append(b);
+    }
+    accentRow.append(accentLabel, swatches);
+
+    const navRow = document.createElement('div');
+    navRow.className = 'settings-row';
+    const navLabel = document.createElement('span');
+    navLabel.textContent = 'Navigation bar position';
+    const navSeg = document.createElement('div');
+    navSeg.className = 'segmented';
+    for (const [id, label] of NAVS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.setAttribute('aria-pressed', String(uiPrefs.nav === id));
+        b.onclick = () => {
+            saveUiPrefs({nav:id});
+            for (const other of navSeg.children) other.setAttribute('aria-pressed', String(other === b));
+        };
+        navSeg.append(b);
+    }
+    navRow.append(navLabel, navSeg);
+    appCard.append(appHead, themeRow, accentRow, navRow);
+
+    // Users & Lock card
+    const userCard = document.createElement('div');
+    userCard.className = 'settings-card';
+    const userHead = document.createElement('h2');
+    userHead.textContent = 'Users & Profile Lock';
+    const userDesc = document.createElement('p');
+    userDesc.textContent = 'Each user has completely separate collections, saved websites, favorites, history, and theme preferences.';
+
+    const userList = document.createElement('div');
+    userList.className = 'user-list';
+    for (const p of (message.profiles || profileState.profiles)) {
+        const row = document.createElement('div');
+        row.className = 'user-row';
+        const left = document.createElement('div');
+        left.className = 'user-row-left';
+        const av = document.createElement('div');
+        av.className = 'avatar';
+        av.style.background = p.color;
+        av.textContent = (p.name || 'U')[0].toUpperCase();
+        const name = document.createElement('strong');
+        name.textContent = p.name;
+        left.append(av, name);
+        if (p.id === message.activeProfile) {
+            const badge = document.createElement('span');
+            badge.className = 'pill pill-accent';
+            badge.textContent = 'Active';
+            left.append(badge);
+        }
+        if (p.locked) {
+            const lockBadge = document.createElement('span');
+            lockBadge.className = 'pill';
+            lockBadge.textContent = 'PIN locked';
+            left.append(lockBadge);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'user-row-actions';
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.textContent = 'Rename';
+        const renameForm = document.createElement('form');
+        renameForm.className = 'inline-form';
+        renameForm.noValidate = true;
+        renameForm.hidden = true;
+        renameForm.style.display = 'none';
+        const renameInput = document.createElement('input');
+        renameInput.value = p.name;
+        renameInput.maxLength = 40;
+        const renameSave = document.createElement('button');
+        renameSave.className = 'btn-primary';
+        renameSave.textContent = 'Save';
+        renameForm.onsubmit = event => {
+            event.preventDefault();
+            if (renameInput.value.trim()) {
+                send({action:'rename_profile', id:p.id, name:renameInput.value});
+            }
+        };
+        renameForm.append(renameInput, renameSave);
+        renameBtn.onclick = () => {
+            const show = renameForm.hidden;
+            renameForm.hidden = !show;
+            renameForm.style.display = show ? 'flex' : 'none';
+            if (show) renameInput.focus();
+        };
+        actions.append(renameBtn);
+        if (p.id !== message.activeProfile) {
+            const sw = document.createElement('button');
+            sw.type = 'button';
+            sw.className = 'btn-primary';
+            sw.textContent = 'Switch';
+            sw.onclick = () => send({action:'switch_profile', id:p.id});
+            actions.append(sw);
+        }
+        if (p.id !== 'default') {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'btn-danger';
+            twoClickConfirm(del, 'Delete', 'Confirm delete', () => send({action:'delete_profile', id:p.id}));
+            actions.append(del);
+        }
+        row.append(left, actions, renameForm);
+        userList.append(row);
+    }
+
+    const createForm = document.createElement('form');
+    createForm.className = 'inline-form';
+    createForm.noValidate = true;
+    const newName = document.createElement('input');
+    newName.placeholder = 'New user name…';
+    newName.maxLength = 40;
+    const newColor = document.createElement('select');
+    for (const [label, hex] of ACCENTS) newColor.append(new Option(label, hex));
+    const newPin = document.createElement('input');
+    newPin.type = 'password';
+    newPin.placeholder = 'Optional PIN (4+ chars)';
+    newPin.maxLength = 32;
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn-primary';
+    addBtn.textContent = 'Add user';
+    createForm.onsubmit = event => {
+        event.preventDefault();
+        if (!newName.value.trim()) { status.textContent = 'Enter a user name.'; newName.focus(); return; }
+        send({action:'create_profile', name:newName.value, color:newColor.value, pin:newPin.value || null});
+        newName.value = '';
+        newPin.value = '';
+    };
+    createForm.append(newName, newColor, newPin, addBtn);
+
+    const activeProf = (message.profiles || profileState.profiles).find(p => p.id === message.activeProfile);
+    const pinForm = document.createElement('form');
+    pinForm.className = 'inline-form';
+    pinForm.noValidate = true;
+    const curPin = document.createElement('input');
+    curPin.type = 'password';
+    curPin.placeholder = 'Current PIN';
+    curPin.maxLength = 32;
+    curPin.hidden = !activeProf?.locked;
+    const nextPin = document.createElement('input');
+    nextPin.type = 'password';
+    nextPin.placeholder = activeProf?.locked ? 'New PIN (blank to remove)' : 'Set PIN (4–32 chars)';
+    nextPin.maxLength = 32;
+    const pinBtn = document.createElement('button');
+    pinBtn.textContent = activeProf?.locked ? 'Update / Remove PIN' : 'Enable PIN lock';
+    pinForm.onsubmit = event => {
+        event.preventDefault();
+        send({action:'set_pin', current_pin:curPin.value || null, new_pin:nextPin.value || null});
+        curPin.value = '';
+        nextPin.value = '';
+    };
+    pinForm.append(curPin, nextPin, pinBtn);
+    if (activeProf?.locked) {
+        const lockNow = document.createElement('button');
+        lockNow.type = 'button';
+        lockNow.textContent = 'Lock now';
+        lockNow.onclick = () => send({action:'lock'});
+        pinForm.append(lockNow);
+    }
+    const lockRow = document.createElement('div');
+    lockRow.className = 'settings-row';
+    const lockLabel = document.createElement('span');
+    lockLabel.textContent = 'Auto-lock after inactivity (Ctrl+L to lock now)';
+    const lockSeg = document.createElement('div');
+    lockSeg.className = 'segmented';
+    for (const [mins, label] of [[0, 'Off'], [5, '5m'], [15, '15m'], [30, '30m']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.setAttribute('aria-pressed', String(Number(uiPrefs.autolock || 0) === mins));
+        b.onclick = () => {
+            saveUiPrefs({autolock:mins});
+            for (const other of lockSeg.children) other.setAttribute('aria-pressed', String(other === b));
+        };
+        lockSeg.append(b);
+    }
+    lockRow.append(lockLabel, lockSeg);
+    userCard.append(userHead, userDesc, userList, createForm, pinForm, lockRow);
+
+    // Network card
+    const netCard = document.createElement('div');
+    netCard.className = 'settings-card';
+    const netHead = document.createElement('h2');
+    netHead.textContent = 'Network & Filtering';
+    const netRow = document.createElement('div');
+    netRow.className = 'settings-row';
+    const netInfo = document.createElement('p');
+    netInfo.textContent = `Loopback proxy on port ${message.proxyPort} · ${message.hostRules} host rules loaded`;
+    const refresh = document.createElement('button');
+    refresh.type = 'button';
+    refresh.textContent = message.listsRefreshing ? 'Refreshing filter lists…' : 'Refresh filter lists';
+    refresh.disabled = Boolean(message.listsRefreshing);
+    refresh.onclick = () => send({action:'refresh_lists'});
+    netRow.append(netInfo, refresh);
+    netCard.append(netHead, netRow);
+
+    // Downloads card
+    const dlCard = document.createElement('div');
+    dlCard.className = 'settings-card';
+    const dlHead = document.createElement('h2');
+    dlHead.textContent = 'Downloads';
+    const label = document.createElement('label');
+    label.className = 'toggle-label';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = message.downloads;
+    checkbox.onchange = () => send({action:'downloads', enabled:checkbox.checked});
+    label.append(checkbox, 'Enable downloads with yt-dlp');
+    const dlDesc = document.createElement('p');
+    dlDesc.textContent = 'Shows a Download button in the player toolbar and saves files to ~/MediaDesk/downloads/.';
+    dlCard.append(dlHead, label, dlDesc);
+
+    // HTTPS inspection card
+    const tlsCard = document.createElement('div');
+    tlsCard.className = 'settings-card';
+    const tlsHead = document.createElement('h2');
+    tlsHead.textContent = 'HTTPS Inspection';
+    const activeInfo = document.createElement('p');
+    activeInfo.textContent = message.inspectionActive.length
+        ? 'Active for: ' + message.inspectionActive.join(', ')
+        : 'Currently off. Add exact hostnames below, save, and restart MediaDesk to enable.';
+    const hostLabel = document.createElement('label');
+    hostLabel.textContent = 'Inspected hostnames (one exact hostname per line):';
+    const hosts = document.createElement('textarea');
+    hosts.rows = 4;
+    hosts.maxLength = 8192;
+    hosts.placeholder = 'example.org';
+    hosts.value = message.inspectionHosts.join('\n');
+    hostLabel.append(hosts);
+    const tlsActions = document.createElement('div');
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn-primary';
+    save.textContent = 'Save HTTPS hosts';
+    save.onclick = () => send({action:'inspection_hosts', text:hosts.value});
+    tlsActions.append(save);
+    tlsCard.append(tlsHead, activeInfo, hostLabel, tlsActions);
+
+    stack.append(appCard, userCard, netCard, dlCard, tlsCard);
+    results.append(stack);
+}
+
+window.receive = message => {
+    if ('request' in message && message.request !== active) return;
+    if (message.kind === 'ui_prefs') {
+        applyUiPrefs(message);
+    } else if (message.kind === 'profiles') {
+        profileState = {active:message.active, locked:message.locked, profiles:message.profiles};
+        renderProfileBar();
+    } else if (message.kind === 'unlock_error') {
+        const current = profileState.profiles.find(p => p.id === profileState.active);
+        if (current) showLockModal('locked', current, message.error);
+    } else if (message.kind === 'pin_required') {
+        pendingSwitchTarget = message;
+        showLockModal('switch', message, message.error || '');
+    } else if (message.kind === 'profile_switched') {
+        hideLockModal();
+        queries.search = '';
+        queries.saved = '';
+        query.value = '';
+        selectedCollection = null;
+        byId('search-collection').value = 'all-sources';
+        status.textContent = 'Switched to ' + message.name;
+        openView(selectedView);
+    } else if (message.kind === 'search_websites') {
+        const group = document.createElement('section');
+        const name = document.createElement('h2');
+        name.textContent = 'Saved websites in collection';
+        group.append(name);
+        resultCount += message.websites.length;
+        renderWebsites(group, message.websites, 'search', message.query || '');
+        results.append(group);
+    } else if (message.kind === 'results' || message.kind === 'source_error') {
+        const group = document.createElement('section');
+        const name = document.createElement('h2');
+        name.textContent = message.site;
+        group.append(name);
+        if (message.kind === 'results') {
+            resultCount += message.items.length;
+            if (message.items.length) renderItems(group, message.items, false);
+            if (message.invalid || !message.items.length) {
+                const note = document.createElement('p');
+                note.className = 'muted';
+                note.textContent = message.invalid ? `${message.invalid} invalid items skipped.` : 'No matching items.';
+                group.append(note);
+            }
+        } else {
+            errorCount += 1;
+            const note = document.createElement('p');
+            note.className = 'error';
+            note.textContent = message.error;
+            group.append(note);
+        }
+        results.append(group);
+    } else if (message.kind === 'done') {
+        active = null;
+        cancel.hidden = true;
+        byId('search-more')?.remove();
+        const searched = message.websitesSearched || 0;
+        const total = message.websitesTotal || 0;
+        const remaining = Math.max(0, total - searched);
+        const parts = [`${resultCount} ${resultCount === 1 ? 'result' : 'results'}`];
+        if (total > 0) parts.push(`Searched ${searched} of ${total} ${total === 1 ? 'website' : 'websites'}`);
+        if (errorCount) parts.push(`${errorCount} ${errorCount === 1 ? 'site' : 'sites'} unavailable`);
+        status.textContent = parts.join(' · ');
+        if (remaining > 0) {
+            const nextCount = Math.min(remaining, 16);
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.id = 'search-more';
+            more.className = 'btn-primary';
+            more.style.marginTop = '16px';
+            more.textContent = `Search ${nextCount} more ${nextCount === 1 ? 'website' : 'websites'}`;
+            more.onclick = () => {
+                more.remove();
+                active = ++sequence;
+                cancel.hidden = false;
+                status.textContent = 'Searching more websites…';
+                send({action:'search_more', request:active});
+            };
+            results.append(more);
+        }
+    } else if (message.kind === 'view' && message.view === selectedView) {
+        const offset = message.offset || 0;
+        let grid = results.querySelector('.grid');
+        if (offset === 0) {
+            results.replaceChildren();
+            grid = null;
+            if (selectedView === 'history' && message.items.length) {
+                const bar = document.createElement('div');
+                bar.className = 'toolbar-inline';
+                const clear = document.createElement('button');
+                clear.type = 'button';
+                clear.className = 'btn-danger';
+                twoClickConfirm(clear, 'Clear history', 'Confirm clear history', () => send({action:'clear_history'}));
+                bar.append(clear);
+                results.append(bar);
+            }
+        } else {
+            byId('load-more')?.remove();
+        }
+        viewOffset = offset + message.items.length;
+        const hasWebsites = offset === 0 && message.websites?.length;
+        status.textContent = (viewOffset || hasWebsites) ? '' : 'No items yet.';
+        if (hasWebsites) {
+            const heading = document.createElement('h2');
+            heading.textContent = 'Saved websites';
+            results.append(heading);
+            renderWebsites(results, message.websites, 'search');
+        }
+        if (message.items.length) renderItems(results, message.items, true, grid);
+        if (message.hasMore) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.id = 'load-more';
+            more.style.marginTop = '16px';
+            more.textContent = 'Load more';
+            more.onclick = () => {
+                more.disabled = true;
+                send({action:'view', view:selectedView, query:query.value.trim(), offset:viewOffset, collection_id:selectedView === 'saved' ? searchCollectionId() : null});
+            };
+            results.append(more);
+        }
+    } else if (message.kind === 'settings' && selectedView === 'settings') {
+        applyUiPrefs({theme:message.theme, accent:message.accent, nav:message.nav, autolock:message.autolock});
+        renderSettings(message);
+    } else if (message.kind === 'sites' && selectedView === 'sites') {
+        results.replaceChildren();
+        status.textContent = message.notice ?? '';
+        if (message.notice) byId('website-form').reset();
+        if (message.websites.length) {
+            const savedHeading = document.createElement('h2');
+            savedHeading.textContent = 'Saved websites';
+            results.append(savedHeading);
+            renderWebsites(results, message.websites, 'sites');
+        }
+        const searchHeading = document.createElement('h2');
+        searchHeading.textContent = 'Search sources';
+        results.append(searchHeading);
+        const list = document.createElement('div');
+        list.className = 'source-list';
+        for (const site of message.sites) {
+            const row = document.createElement('article');
+            row.className = 'source-row';
+            const info = document.createElement('div');
+            info.className = 'source-info';
+            const label = document.createElement('span');
+            label.textContent = site.label;
+            info.append(label);
+            if (site.address || site.domain_review) {
+                const detail = document.createElement('small');
+                detail.textContent = [site.address, site.domain_review].filter(Boolean).join(' · ');
+                info.append(detail);
+            }
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.textContent = !site.verified
+                ? 'Requires live validation'
+                : !site.searchable
+                ? 'Listing only (no search)'
+                : (site.enabled ? 'Disable search' : 'Enable search');
+            toggle.disabled = !site.verified || !site.searchable;
+            if (site.verified && site.searchable && !site.enabled) toggle.className = 'btn-primary';
+            toggle.onclick = () => send({action:'set_site', id:site.id, enabled:!site.enabled});
+            row.append(info, toggle);
+            list.append(row);
+        }
+        results.append(list);
+    } else if (message.kind === 'collections') {
+        collections = message.collections;
+        syncCollectionSelects();
+        const list = byId('collection-list');
+        list.replaceChildren();
+        for (const collection of collections) list.append(new Option(collection.name, collection.id));
+        if (!collections.some(c => c.id === selectedCollection)) selectedCollection = collections[0]?.id ?? null;
+        if (selectedCollection !== null) list.value = selectedCollection;
+        byId('rename-collection').hidden = selectedCollection === null;
+        byId('delete-collection').hidden = selectedCollection === null;
+        if (selectedView === 'collections') {
+            status.textContent = message.notice ?? (selectedCollection === null ? 'Create a collection to get started.' : '');
+            if (selectedCollection !== null) send({action:'collection', id:selectedCollection});
+            else results.replaceChildren();
+        }
+    } else if (message.kind === 'pulled_links') {
+        if (!message.links.length) {
+            status.textContent = 'No HTTP/HTTPS links were found on that page.';
+        } else {
+            openPullModal(message.collectionId, message.links);
+        }
+    } else if (message.kind === 'collection' && selectedView === 'collections' && message.id === selectedCollection) {
+        results.replaceChildren();
+        renderCollectionImporter(results, selectedCollection);
+        const hasWebsites = message.websites?.length;
+        const hasItems = message.items.length;
+        status.textContent = message.notice ?? ((hasWebsites || hasItems) ? '' : 'No items in this collection yet — add a link, pull from a page, or upload a .txt/.csv above.');
+        if (hasWebsites) {
+            const bar = document.createElement('div');
+            bar.className = 'import-panel-head';
+            bar.style.margin = '12px 0';
+            const heading = document.createElement('h2');
+            heading.style.margin = '0';
+            heading.textContent = `Saved websites (${message.websites.length})`;
+            const tools = document.createElement('div');
+            tools.style.display = 'flex';
+            tools.style.gap = '6px';
+            tools.style.flexWrap = 'wrap';
+            tools.style.alignItems = 'center';
+            const filterIn = document.createElement('input');
+            filterIn.type = 'search';
+            filterIn.placeholder = 'Filter links…';
+            filterIn.style.minWidth = '150px';
+            filterIn.style.padding = '6px 10px';
+            const allOn = document.createElement('button');
+            allOn.type = 'button';
+            allOn.textContent = 'Turn all on';
+            allOn.onclick = () => send({action:'set_all_collection_websites_enabled', id:selectedCollection, enabled:true});
+            const allOff = document.createElement('button');
+            allOff.type = 'button';
+            allOff.textContent = 'Turn all off';
+            allOff.onclick = () => send({action:'set_all_collection_websites_enabled', id:selectedCollection, enabled:false});
+            const exportBtn = document.createElement('button');
+            exportBtn.type = 'button';
+            exportBtn.textContent = 'Export .csv';
+            exportBtn.onclick = () => send({action:'export_collection', id:selectedCollection});
+            tools.append(filterIn, allOn, allOff, exportBtn);
+            bar.append(heading, tools);
+            results.append(bar);
+            const grid = renderWebsites(results, message.websites, 'collection');
+            filterIn.oninput = () => {
+                const needle = filterIn.value.trim().toLowerCase();
+                for (const card of grid.children) {
+                    card.hidden = Boolean(needle && !(card.dataset.filterText || '').includes(needle));
+                }
+            };
+        }
+        if (hasItems) {
+            if (hasWebsites) {
+                const heading = document.createElement('h2');
+                heading.textContent = 'Saved media';
+                results.append(heading);
+            }
+            renderItems(results, message.items, true);
+        }
+    } else if (message.kind === 'notice') {
+        status.textContent = message.message;
+    } else if (message.kind === 'favorite_error') {
+        status.textContent = 'Could not update favorites. ' + message.error;
+        for (const button of results.querySelectorAll('.favorite')) {
+            if (Number(button.dataset.key) === message.key) {
+                button.textContent = message.selected ? '★ Favorited' : '☆ Favorite';
+                button.setAttribute('aria-pressed', String(message.selected));
+            }
+        }
+    }
+};
+
+for (const button of document.querySelectorAll('nav button')) {
+    button.onclick = () => openView(button.dataset.view);
+}
+byId('brand-home').onclick = () => openView('search');
+function toggleNavHidden() {
+    document.body.classList.toggle('nav-hidden');
+}
+byId('toggle-nav').onclick = toggleNavHidden;
+byId('show-nav').onclick = toggleNavHidden;
+document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'b') {
+        event.preventDefault();
+        toggleNavHidden();
+    } else if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'l') {
+        const current = profileState.profiles.find(p => p.id === profileState.active);
+        if (current?.locked && !profileState.locked) {
+            event.preventDefault();
+            send({action:'lock'});
+        }
+    }
+});
+let addUserColor = '#34d399';
+function openAddUserModal() {
+    const overlay = byId('add-user-overlay');
+    const nameInput = byId('add-user-name');
+    const pinInput = byId('add-user-pin');
+    const err = byId('add-user-error');
+    const colors = byId('add-user-colors');
+    const avatar = byId('add-user-avatar');
+    nameInput.value = '';
+    pinInput.value = '';
+    err.textContent = '';
+    addUserColor = ACCENTS[profileState.profiles.length % ACCENTS.length][1];
+    avatar.style.background = addUserColor;
+    avatar.textContent = '+';
+    colors.replaceChildren();
+    for (const [label, hex] of ACCENTS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch';
+        b.style.background = hex;
+        b.title = label;
+        b.setAttribute('aria-pressed', String(hex === addUserColor));
+        b.onclick = () => {
+            addUserColor = hex;
+            avatar.style.background = hex;
+            for (const other of colors.children) other.setAttribute('aria-pressed', String(other === b));
+        };
+        colors.append(b);
+    }
+    overlay.hidden = false;
+    nameInput.focus();
+}
+function closeAddUserModal() {
+    byId('add-user-overlay').hidden = true;
+}
+byId('add-user-name').oninput = event => {
+    const ch = event.target.value.trim()[0];
+    byId('add-user-avatar').textContent = ch ? ch.toUpperCase() : '+';
+};
+byId('add-user-cancel').onclick = closeAddUserModal;
+byId('add-user-overlay').onclick = event => {
+    if (event.target === byId('add-user-overlay')) closeAddUserModal();
+};
+byId('add-user-form').onsubmit = event => {
+    event.preventDefault();
+    const name = byId('add-user-name').value.trim();
+    const pin = byId('add-user-pin').value;
+    if (!name) { byId('add-user-error').textContent = 'Enter a user name.'; byId('add-user-name').focus(); return; }
+    if (pin && (pin.length < 4 || pin.length > 32)) {
+        byId('add-user-error').textContent = 'PIN must be 4–32 characters (or leave blank).';
+        byId('add-user-pin').focus();
+        return;
+    }
+    send({action:'create_profile', name, color:addUserColor, pin:pin || null});
+    closeAddUserModal();
+};
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !byId('add-user-overlay').hidden) {
+        closeAddUserModal();
+    }
+});
+
+byId('profile-switcher').onchange = event => {
+    const id = event.target.value;
+    if (id === '__add__') {
+        event.target.value = profileState.active;
+        openAddUserModal();
+    } else if (id && id !== profileState.active) {
+        send({action:'switch_profile', id});
+        event.target.value = profileState.active;
+    }
+};
+byId('lock-now').onclick = () => send({action:'lock'});
+byId('lock-cancel').onclick = () => hideLockModal();
+byId('lock-form').onsubmit = event => {
+    event.preventDefault();
+    const pin = byId('lock-pin').value;
+    if (!pin) { byId('lock-error').textContent = 'Enter your PIN.'; return; }
+    if (pendingSwitchTarget) {
+        send({action:'switch_profile', id:pendingSwitchTarget.id, pin});
+    } else {
+        send({action:'unlock', pin});
+    }
+};
+byId('collection-form').onsubmit = event => {
+    event.preventDefault();
+    const input = byId('collection-name');
+    const name = input.value.trim();
+    if (!name) { status.textContent = 'Enter a collection name.'; input.focus(); return; }
+    send({action:'create_collection', name});
+    input.value = '';
+};
+byId('collection-list').onchange = event => {
+    selectedCollection = Number(event.target.value);
+    send({action:'collection', id:selectedCollection});
+};
+byId('rename-collection').onclick = () => {
+    if (selectedCollection === null) return;
+    const input = byId('collection-name');
+    const name = input.value.trim();
+    if (!name) { status.textContent = 'Enter the new name in the collection box first.'; input.focus(); return; }
+    send({action:'rename_collection', id:selectedCollection, name});
+    input.value = '';
+};
+twoClickConfirm(byId('delete-collection'), 'Delete', 'Confirm delete', () => {
+    if (selectedCollection !== null) send({action:'delete_collection', id:selectedCollection});
+});
+byId('website-form').onsubmit = event => {
+    event.preventDefault();
+    const urlInput = byId('website-url');
+    if (!urlInput.value.trim()) { status.textContent = 'Enter a website address.'; urlInput.focus(); return; }
+    const col = byId('website-collection').value;
+    send({action:'add_website', url:urlInput.value, label:byId('website-label').value, collection_id:col ? Number(col) : null});
+};
+byId('search-collection').onchange = () => update();
+byId('search').onsubmit = event => { event.preventDefault(); update(); };
+query.oninput = () => {
+    stopSearch();
+    timer = setTimeout(update, 400);
+};
+cancel.onclick = () => {
+    stopSearch();
+    status.textContent = 'Search canceled';
+};
+byId('open').onclick = () => window.ipc.postMessage('open');
+window.ipc.postMessage('ready');
+</script>
+</body>
+</html>
